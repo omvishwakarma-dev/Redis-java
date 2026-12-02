@@ -18,7 +18,8 @@ public class Main {
          serverSocket.setReuseAddress(true);
          // Wait for connection from client.
          clientSocket = serverSocket.accept();
-       } catch (IOException e) {
+       } catch (IOException e)
+        {
          System.out.println("IOException: " + e.getMessage());
        } finally {
          try {
