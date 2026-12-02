@@ -9,7 +9,6 @@ public class Main {
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     System.out.println("Logs from your program will appear here!");
 
-    // Uncomment the code below to pass the first stage
        ServerSocket serverSocket = null;
        Socket clientSocket = null;
        int port = 6379;
@@ -20,13 +19,20 @@ public class Main {
          serverSocket.setReuseAddress(true);
          // Wait for connection from client.
          clientSocket = serverSocket.accept();
-         clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
-          InputStream inputStream = clientSocket.getInputStream(); 
+
+         InputStream inputStream = clientSocket.getInputStream();
          OutputStream outputStream = clientSocket.getOutputStream();
          byte[] buffer = new byte[1024];
          int bytesRead;
          while ((bytesRead = inputStream.read(buffer)) != -1) {
-           clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+           String data = new String(buffer, 0, bytesRead).toUpperCase();
+           int index = 0;
+           // one PONG for every PING found in this chunk
+           while ((index = data.indexOf("PING", index)) != -1) {
+             outputStream.write("+PONG\r\n".getBytes());
+             outputStream.flush();
+             index += 4;
+           }
          }
        } catch (IOException e)
         {
